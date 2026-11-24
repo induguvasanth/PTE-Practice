@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PTE Practice — Dashboard</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#1b2940;background:#f5f7fc}*{box-sizing:border-box}body{margin:0}header{background:linear-gradient(115deg,#102e67,#593dc7);padding:26px max(20px,calc((100vw - 1160px)/2));color:white}header h1{margin:0 0 8px;font-size:clamp(24px,3vw,36px)}header p{margin:0;opacity:.9}main{max-width:1160px;padding:26px 20px 65px;margin:auto}.intro{font-size:16px;line-height:1.6;color:#53617a}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:17px}.card{background:#fff;border:1px solid #e0e5f1;border-radius:18px;padding:22px;box-shadow:0 7px 28px #152a5610;display:flex;flex-direction:column;gap:10px}.card h3{font-size:20px;margin:0}.card p{font-size:14px;color:#68758b;line-height:1.5;margin:0;flex:1}.button{display:inline-flex;justify-content:center;align-items:center;padding:12px 16px;border-radius:11px;background:#533bd3;color:#fff;text-decoration:none;font-weight:750}.button:hover{background:#3724a2}.button:focus-visible{outline:3px solid #c3bbff;outline-offset:3px}.muted{background:#eef0ff;color:#352a95}.row{display:flex;flex-wrap:wrap;gap:11px;margin:14px 0 26px}h2{font-size:23px;margin:32px 0 16px}.small{font-size:13px;color:#67738b}footer{margin-top:30px;border-top:1px solid #e1e5ee;padding-top:20px;color:#6d7890;font-size:13px}
+</style>
+</head>
+<body>
+<header><h1>🎓 PTE Practice Dashboard</h1><p>Speaking · Writing · Reading · Listening · Mock Tests · Student Progress</p></header>
+<main>
+<p class="intro">Choose a practice section or start a timed PTE mock test. Your existing question bank, learning resources and score history remain available.</p>
+<div class="row"><a class="button" href="mock-tests.html">🏆 Mock Test Center</a><a class="button muted" href="student.html">📊 My Progress</a></div>
+<h2>Practice by skill</h2>
+<div class="grid">
+<article class="card"><h3>🎤 Speaking & Writing</h3><p>Practice speaking prompts, audio responses, transcripts, written summaries and essays.</p><a class="button" href="speaking.html">Open Practice</a></article>
+<article class="card"><h3>📖 Reading</h3><p>Fill in the blanks, multiple-choice answers and reorder paragraphs.</p><a class="button" href="reading.html">Open Practice</a></article>
+<article class="card"><h3>🎧 Listening</h3><p>Audio questions, summaries, dictation and listening comprehension.</p><a class="button" href="listening.html">Open Practice</a></article>
+<article class="card"><h3>📝 Grammar</h3><p>Work through grammar practice topics and review your answers.</p><a class="button" href="grammar.html">Open Practice</a></article>
+<article class="card"><h3>📚 Vocabulary</h3><p>Practice useful English words and supported learning resources.</p><a class="button" href="vocabulary.html">Open Practice</a></article>
+<article class="card"><h3>🏆 Mock Tests</h3><p>Take 16 section-wise tests or 4 full mocks with live percentage scorecards.</p><a class="button" href="mock-tests.html">Choose Mock Test</a></article>
+</div>
+<h2>Student tools</h2>
+<div class="grid"><article class="card"><h3>📊 My Progress</h3><p>View your saved student performance and practice history.</p><a class="button muted" href="student.html">View Progress</a></article><article class="card"><h3>📋 Mock Test Results</h3><p>Review completed mocks and your per-question performance.</p><a class="button muted" href="mock-tests.html">View Mock History</a></article></div>
+<footer>Practice scores are learning estimates, not official PTE scores. Questions without a reliable score remain pending evaluation.</footer>
+</main>
+<script src="sync-config.js"></script><script src="student-auth.js"></script>
+</body></html>
