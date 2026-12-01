@@ -61,6 +61,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.top{height:86px
 .mockHighlightWord{display:inline;padding:4px 3px;margin:0 1px;border:1px solid transparent;border-radius:5px;background:transparent;color:inherit;font:inherit;cursor:pointer;line-height:inherit}
 .mockHighlightWord:hover,.mockHighlightWord:focus-visible{border-color:#b4a2f9;background:#f2eeff}
 .mockHighlightWord.selected{background:#e8dcff;color:#4b25ae;border-color:#7951e5;font-weight:700}
+.lockedMockAudio{display:grid;gap:9px;min-width:0}.lockedMockAudio audio{display:none!important}.mockAudioStatus{font-size:12px;font-weight:700;color:#495a78}.mockAudioTrack{height:7px;border-radius:999px;background:#e1e7f2;overflow:hidden}.mockAudioProgress{height:100%;display:block;width:0;background:linear-gradient(90deg,#5c41d7,#38bdf8)}
 </style>
 <script src="whisper-config.js"></script>
 <script src="pte-mcq-scoring.js"></script>
@@ -182,8 +183,14 @@ function attachAudioTiming(){
  if(hasSituationSpeech(q)){playSituationSpeech();return;}
  const audio=$('questionPrompt')?.querySelector('audio');if(!audio){phase=prepSeconds?'prepare':'answer';if(phase==='answer')beginTimedResponse();else refreshQuestionClock();return;}
  audio.onended=finishPromptAudio;
- // User gesture is required for autoplay; a visible play button remains available.
- audio.play().catch(()=>{refreshQuestionClock();});
+ const status=$('questionPrompt')?.querySelector('.mockAudioStatus');
+ const progress=$('questionPrompt')?.querySelector('.mockAudioProgress');
+ const fallback=$('questionPrompt')?.querySelector('.mockAudioStart');
+ audio.ontimeupdate=()=>{if(progress&&audio.duration>0)progress.style.width=(Math.min(100,100*audio.currentTime/audio.duration))+'%';};
+ audio.onplay=()=>{if(status)status.textContent='🔊 Audio playing · no pause or seeking';if(fallback)fallback.style.display='none';};
+ audio.onerror=()=>{if(status)status.textContent='Audio unavailable — check the question bank';if(fallback)fallback.style.display='';};
+ if(fallback)fallback.onclick=()=>{audio.play().catch(()=>{if(status)status.textContent='Playback blocked. Tap again or check audio permissions.';});};
+ audio.play().catch(()=>{if(status)status.textContent='Tap Start audio to begin (browser autoplay permission required).';if(fallback)fallback.style.display='';refreshQuestionClock();});
 }
 function refreshQuestionClock(){
  const el=document.getElementById('questionClock');if(!el)return;
@@ -319,7 +326,12 @@ function renderPrompt(q){
  // The spoken sentence/question is a reference, not an on-screen exam prompt.
  // Keep it accessible from Show Transcript in learning support.
  if(text&&!audioOnly&&!['readingRWBlanks','readingBlanks','listeningBlanks','incorrectWords'].includes(q.sourceTask))html+=`<div>${esc(text).replace(/\n/g,'<br>')}</div>`;
- if(q.audioUrl)html+=`<div class="audioBox"><audio controls preload="metadata" src="${esc(q.audioUrl)}" onerror="this.closest('.audioBox').insertAdjacentHTML('beforeend','<div class=&quot;meta&quot;>Audio could not be loaded.</div>')"></audio></div>`;
+ if(q.audioUrl){
+  const listeningExam=q.sourceTask==='summarizeSpoken'||q.section==='Listening'||String(q.sourceTask||'').startsWith('listening')||['highlightSummary','missingWord','incorrectWords','dictation'].includes(q.sourceTask);
+  html+=listeningExam&&!state.reviewMode
+   ? `<div class="audioBox lockedMockAudio"><audio preload="auto" src="${esc(q.audioUrl)}" onerror="this.closest('.audioBox').querySelector('.mockAudioStatus').textContent='Audio unavailable — check the question bank';"></audio><div class="mockAudioStatus" role="status">🔊 Audio plays automatically once; pause and seeking are disabled in mock mode.</div><div class="mockAudioTrack"><span class="mockAudioProgress"></span></div><button type="button" class="btn mockAudioStart" style="display:none">▶ Start audio</button></div>`
+   : `<div class="audioBox"><audio controls preload="metadata" src="${esc(q.audioUrl)}" onerror="this.closest('.audioBox').insertAdjacentHTML('beforeend','<div class=&quot;meta&quot;>Audio could not be loaded.</div>')"></audio></div>`;
+ }
  else if(hasSituationSpeech(q))html+=`<div class="audioBox"><button type="button" class="btn secondary" id="playSituationAudio">▶ Play Situation Audio</button><div class="hint">Browser-generated audio · original recording unavailable</div></div>`;
  else if(audioOnly)html+=`<div class="empty">Audio unavailable for this question. Check the Audio URL in the question bank.</div>`;
  if(!html)html='<div class="empty">Question content is unavailable for this item.</div>';
@@ -327,7 +339,14 @@ function renderPrompt(q){
  if(hasSituationSpeech(q)&&!state.reviewMode){const b=$('playSituationAudio');if(b)b.onclick=()=>{if(phase==='audio'||!state.started)return;phase='audio';refreshQuestionClock();playSituationSpeech()};}
  if(state.started&&!state.reviewMode&&q.audioUrl&&!AUDIO_BEFORE_RESPONSE.has(q.sourceTask)) {
    const el=$('questionPrompt').querySelector('audio');
-   if(el&&studentHasInteracted)el.play().catch(()=>{});
+   const fallback=$('questionPrompt').querySelector('.mockAudioStart');
+   const status=$('questionPrompt').querySelector('.mockAudioStatus');
+   if(el&&studentHasInteracted){
+      el.ontimeupdate=()=>{const bar=$('questionPrompt').querySelector('.mockAudioProgress');if(bar&&el.duration>0)bar.style.width=(100*el.currentTime/el.duration)+'%'};
+      el.onplay=()=>{if(status)status.textContent='🔊 Audio playing · no pause or seeking';if(fallback)fallback.style.display='none';};
+      if(fallback)fallback.onclick=()=>el.play().catch(()=>{if(status)status.textContent='Audio could not start.';});
+      el.play().catch(()=>{if(fallback)fallback.style.display='';if(status)status.textContent='Tap Start audio to begin.'});
+   }
  }
 }
 function optionsOf(q){return Array.isArray(q.options)?q.options.filter(x=>String(x).trim()!==''):[]}
